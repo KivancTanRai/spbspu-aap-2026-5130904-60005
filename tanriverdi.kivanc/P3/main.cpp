@@ -1,3 +1,4 @@
+#include <cstddef>
 #include <cstring>
 #include <fstream>
 #include <iostream>
@@ -7,11 +8,21 @@
 namespace tanriverdikivanc {
   const int argument_error = 1;
   const int input_error = 2;
-  const int max_fixed_elements = 10000;
+  const int expected_argc = 4;
+  const std::size_t max_fixed_elements = 10000;
 
-  bool readMatrix(std::istream& input, long long* matrix, long long count)
+  bool readDimension(std::istream& input, std::size_t& value)
   {
-    for (long long i = 0; i < count; ++i) {
+    if ((input >> std::ws).peek() == '-') {
+      return false;
+    }
+
+    return static_cast< bool >(input >> value);
+  }
+
+  bool readMatrix(std::istream& input, long long* matrix, std::size_t count)
+  {
+    for (std::size_t i = 0; i < count; ++i) {
       if (!(input >> matrix[i])) {
         return false;
       }
@@ -25,42 +36,42 @@ namespace tanriverdikivanc {
     return true;
   }
 
-  void transformMatrix(long long* matrix, long long rows, long long cols)
+  void transformMatrix(long long* matrix, std::size_t rows, std::size_t cols)
   {
-    long long top = 0;
-    long long bottom = rows - 1;
-    long long left = 0;
-    long long right = cols - 1;
+    std::size_t top = 0;
+    std::size_t bottom = rows;
+    std::size_t left = 0;
+    std::size_t right = cols;
     long long step = 1;
 
-    while (top <= bottom && left <= right) {
-      for (long long col = left; col <= right; ++col) {
+    while (top < bottom && left < right) {
+      for (std::size_t col = left; col < right; ++col) {
         matrix[top * cols + col] -= step++;
       }
       ++top;
 
-      for (long long row = top; row <= bottom; ++row) {
-        matrix[row * cols + right] -= step++;
+      for (std::size_t row = top; row < bottom; ++row) {
+        matrix[row * cols + right - 1] -= step++;
       }
       --right;
 
-      if (top <= bottom) {
-        for (long long col = right; col >= left; --col) {
-          matrix[bottom * cols + col] -= step++;
+      if (top < bottom) {
+        for (std::size_t col = right; col > left; --col) {
+          matrix[(bottom - 1) * cols + col - 1] -= step++;
         }
         --bottom;
       }
 
-      if (left <= right) {
-        for (long long row = bottom; row >= top; --row) {
-          matrix[row * cols + left] -= step++;
+      if (left < right) {
+        for (std::size_t row = bottom; row > top; --row) {
+          matrix[(row - 1) * cols + left] -= step++;
         }
         ++left;
       }
     }
   }
 
-  long long minSecondaryParallelSum(const long long* matrix, long long rows, long long cols)
+  long long minSecondaryParallelSum(const long long* matrix, std::size_t rows, std::size_t cols)
   {
     if (rows == 0 || cols == 0) {
       return 0;
@@ -69,18 +80,16 @@ namespace tanriverdikivanc {
     bool has_result = false;
     long long minimum = 0;
 
-    for (long long diagonal = 0; diagonal <= rows + cols - 2; ++diagonal) {
+    for (std::size_t diagonal = 0; diagonal < rows + cols - 1; ++diagonal) {
       if (diagonal == cols - 1) {
         continue;
       }
 
       long long sum = 0;
 
-      for (long long row = 0; row < rows; ++row) {
-        const long long col = diagonal - row;
-
-        if (col >= 0 && col < cols) {
-          sum += matrix[row * cols + col];
+      for (std::size_t row = 0; row < rows; ++row) {
+        if (diagonal >= row && diagonal - row < cols) {
+          sum += matrix[row * cols + diagonal - row];
         }
       }
 
@@ -94,11 +103,11 @@ namespace tanriverdikivanc {
   }
 
   bool writeResults(
-      std::ostream& output, const long long* original, long long rows, long long cols, long long* transformed)
+      std::ostream& output, const long long* original, std::size_t rows, std::size_t cols, long long* transformed)
   {
-    const long long count = rows * cols;
+    const std::size_t count = rows * cols;
 
-    for (long long i = 0; i < count; ++i) {
+    for (std::size_t i = 0; i < count; ++i) {
       transformed[i] = original[i];
     }
 
@@ -106,7 +115,7 @@ namespace tanriverdikivanc {
 
     output << rows << ' ' << cols;
 
-    for (long long i = 0; i < count; ++i) {
+    for (std::size_t i = 0; i < count; ++i) {
       output << ' ' << transformed[i];
     }
 
@@ -118,7 +127,7 @@ namespace tanriverdikivanc {
 
   int run(int argc, char** argv)
   {
-    if (argc != 4) {
+    if (argc != expected_argc) {
       std::cerr << "Error: expected num, input and output arguments\n";
       return argument_error;
     }
@@ -142,16 +151,16 @@ namespace tanriverdikivanc {
       return argument_error;
     }
 
-    long long rows = 0;
-    long long cols = 0;
+    std::size_t rows = 0;
+    std::size_t cols = 0;
 
-    if (!(input >> rows >> cols) || rows < 0 || cols < 0 || ((rows == 0) != (cols == 0))
-        || (cols != 0 && rows > std::numeric_limits< long long >::max() / cols)) {
+    if (!readDimension(input, rows) || !readDimension(input, cols) || ((rows == 0) != (cols == 0))
+        || (cols != 0 && rows > std::numeric_limits< std::size_t >::max() / cols)) {
       std::cerr << "Error: invalid matrix dimensions\n";
       return input_error;
     }
 
-    const long long count = rows * cols;
+    const std::size_t count = rows * cols;
 
     if (fixed_mode && count > max_fixed_elements) {
       std::cerr << "Error: matrix is too large for fixed mode\n";
