@@ -3,7 +3,8 @@
 
 #include "base-types.hpp"
 
-namespace tanriverdikivanc {
+namespace tanriverdikivanc
+{
   class Shape
   {
   public:

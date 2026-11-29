@@ -2,24 +2,28 @@
 #include <cmath>
 #include <stdexcept>
 
-namespace {
+namespace
+{
   const double pi = 3.14159265358979323846;
 }
 
-tanriverdikivanc::Bubble::Bubble(const point_t& circleCenter, double radius, const point_t& anchor):
-  circleCenter_(circleCenter),
+tanriverdikivanc::Bubble::Bubble(const point_t& circle_center, double radius, const point_t& anchor):
+  circle_center_(circle_center),
   radius_(radius),
   anchor_(anchor)
 {
-  if (!std::isfinite(circleCenter.x) || !std::isfinite(circleCenter.y)
-      || !std::isfinite(anchor.x) || !std::isfinite(anchor.y)) {
+  if (!std::isfinite(circle_center.x) || !std::isfinite(circle_center.y) || !std::isfinite(anchor.x)
+      || !std::isfinite(anchor.y))
+  {
     throw std::invalid_argument("invalid bubble point");
   }
-  if (!std::isfinite(radius) || radius <= 0.0) {
+  if (!std::isfinite(radius) || radius <= 0.0)
+  {
     throw std::invalid_argument("invalid bubble radius");
   }
-  const double distance = std::hypot(anchor.x - circleCenter.x, anchor.y - circleCenter.y);
-  if (distance <= 0.0 || distance >= radius) {
+  const double distance = std::hypot(anchor.x - circle_center.x, anchor.y - circle_center.y);
+  if (distance <= 0.0 || distance >= radius)
+  {
     throw std::invalid_argument("bubble anchor must be inside circle and differ from its center");
   }
 }
@@ -31,7 +35,7 @@ double tanriverdikivanc::Bubble::getArea() const
 
 tanriverdikivanc::rectangle_t tanriverdikivanc::Bubble::getFrameRect() const
 {
-  return { 2.0 * radius_, 2.0 * radius_, circleCenter_ };
+  return {2 * radius_, 2 * radius_, circle_center_};
 }
 
 void tanriverdikivanc::Bubble::move(const point_t& point)
@@ -41,18 +45,19 @@ void tanriverdikivanc::Bubble::move(const point_t& point)
 
 void tanriverdikivanc::Bubble::move(double dx, double dy)
 {
-  circleCenter_.x += dx;
-  circleCenter_.y += dy;
+  circle_center_.x += dx;
+  circle_center_.y += dy;
   anchor_.x += dx;
   anchor_.y += dy;
 }
 
 void tanriverdikivanc::Bubble::scale(double factor)
 {
-  if (!std::isfinite(factor) || factor <= 0.0) {
+  if (!std::isfinite(factor) || factor <= 0.0)
+  {
     throw std::invalid_argument("invalid scale factor");
   }
-  circleCenter_.x = anchor_.x + (circleCenter_.x - anchor_.x) * factor;
-  circleCenter_.y = anchor_.y + (circleCenter_.y - anchor_.y) * factor;
+  circle_center_.x = anchor_.x + (circle_center_.x - anchor_.x) * factor;
+  circle_center_.y = anchor_.y + (circle_center_.y - anchor_.y) * factor;
   radius_ *= factor;
 }

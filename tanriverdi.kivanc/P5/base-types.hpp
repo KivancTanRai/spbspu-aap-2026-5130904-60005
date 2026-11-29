@@ -1,7 +1,8 @@
 #ifndef BASE_TYPES_HPP
 #define BASE_TYPES_HPP
 
-namespace tanriverdikivanc {
+namespace tanriverdikivanc
+{
   struct point_t
   {
     double x;

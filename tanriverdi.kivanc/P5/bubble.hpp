@@ -3,11 +3,12 @@
 
 #include "shape.hpp"
 
-namespace tanriverdikivanc {
+namespace tanriverdikivanc
+{
   class Bubble: public Shape
   {
   public:
-    Bubble(const point_t& circleCenter, double radius, const point_t& anchor);
+    Bubble(const point_t& circle_center, double radius, const point_t& anchor);
 
     double getArea() const override;
     rectangle_t getFrameRect() const override;
@@ -16,7 +17,7 @@ namespace tanriverdikivanc {
     void scale(double factor) override;
 
   private:
-    point_t circleCenter_;
+    point_t circle_center_;
     double radius_;
     point_t anchor_;
   };

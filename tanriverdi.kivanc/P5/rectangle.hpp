@@ -3,7 +3,8 @@
 
 #include "shape.hpp"
 
-namespace tanriverdikivanc {
+namespace tanriverdikivanc
+{
   class Rectangle: public Shape
   {
   public:
