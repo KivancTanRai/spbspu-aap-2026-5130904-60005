@@ -53,3 +53,8 @@ void tanriverdikivanc::Ring::scale(double factor)
   outer_radius_ *= factor;
   inner_radius_ *= factor;
 }
+
+tanriverdikivanc::Shape* tanriverdikivanc::Ring::clone() const
+{
+  return new Ring(*this);
+}
