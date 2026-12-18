@@ -45,3 +45,8 @@ void tanriverdikivanc::Rectangle::scale(double factor)
   rect_.width *= factor;
   rect_.height *= factor;
 }
+
+tanriverdikivanc::Shape* tanriverdikivanc::Rectangle::clone() const
+{
+  return new Rectangle(*this);
+}

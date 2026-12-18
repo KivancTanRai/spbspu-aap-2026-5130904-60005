@@ -15,6 +15,7 @@ namespace tanriverdikivanc
     void move(const point_t& point) override;
     void move(double dx, double dy) override;
     void scale(double factor) override;
+    Shape* clone() const override;
 
   private:
     rectangle_t rect_;

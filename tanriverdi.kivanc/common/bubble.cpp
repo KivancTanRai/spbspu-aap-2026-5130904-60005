@@ -61,3 +61,8 @@ void tanriverdikivanc::Bubble::scale(double factor)
   circle_center_.y = anchor_.y + (circle_center_.y - anchor_.y) * factor;
   radius_ *= factor;
 }
+
+tanriverdikivanc::Shape* tanriverdikivanc::Bubble::clone() const
+{
+  return new Bubble(*this);
+}
